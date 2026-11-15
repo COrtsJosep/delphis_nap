@@ -24,6 +24,8 @@ impl AppState {
         self.attributes.transaction_account_currency = Currency::default();
         self.attributes.transaction_type = TransactionType::default();
         self.attributes.transaction_filter = String::default();
+        self.attribues.account_bind = Bind<Entity, sqlx::Error>::new(true);
+        self.attribues.entity_bind = Bind<Account, sqlx::Error>::new(true);
     }
 
     fn clear_entity_fields(&mut self) -> () {
