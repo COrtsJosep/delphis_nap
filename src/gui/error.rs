@@ -16,21 +16,21 @@ impl AppState {
                 );
 
                 egui::CentralPanel::default()
-                    .show_inside(ui, |ui| ui.label(self.error_message.clone()));
+                    .show_inside(ui, |ui| ui.label(self.attributes.error_message.clone()));
                 if ui.input(|i| i.viewport().close_requested()) {
-                    self.show_error_window = false;
+                    self.attributes.show_error_window = false;
                 }
             },
         );
     }
 
     pub fn throw_sqlx_error(&mut self, error: sqlx::Error) -> () {
-        self.error_message = error.to_string();
-        self.show_error_window = true;
+        self.attributes.error_message = error.to_string();
+        self.attributes.show_error_window = true;
     }
 
     pub fn throw_ref_sqlx_error(&mut self, error: &sqlx::Error) -> () {
-        self.error_message = error.to_string();
-        self.show_error_window = true;
+        self.attributes.error_message = error.to_string();
+        self.attributes.show_error_window = true;
     }
 }

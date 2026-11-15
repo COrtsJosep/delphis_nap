@@ -21,9 +21,15 @@ use sqlx::sqlite::SqliteRow;
 const WINDOW_HEIGHT: f32 = 400.0;
 const WINDOW_WIDTH: f32 = 600.0;
 
+#[derive(Default)]
+pub struct AppState {
+    financial_database: FinancialDataBase,
+    attributes: AppAttributes
+}
+
 #[derive(Derivative)]
 #[derivative(Default)]
-pub struct AppState {
+pub struct AppAttributes {
     show_input_entity_window: bool,
     show_input_account_window: bool,
     show_input_party_window: bool,
@@ -38,8 +44,6 @@ pub struct AppState {
     show_error_window: bool,
 
     error_message: String,
-
-    financial_database: FinancialDataBase,
 
     entity_name: String,
     entity_country: String,
@@ -173,40 +177,40 @@ impl App for AppState {
                     strip.cell(|ui| {
                         ui.vertical_centered_justified(|ui| {
                             if ui.button("Add transactions").clicked() {
-                                self.show_input_party_window = true;
-                                self.show_input_transaction_window = true;
+                                self.attributes.show_input_party_window = true;
+                                self.attributes.show_input_transaction_window = true;
                             };
                             ui.end_row();
 
                             ui.menu_button("Summaries", |ui| {
                                 if ui.button("Expenses by Category").clicked() {
-                                    self.show_expense_summary_window = true;
+                                    self.attributes.show_expense_summary_window = true;
                                 }
                                 if ui.button("Funds by Account").clicked() {
-                                    self.show_fund_stand_window = true;
+                                    self.attributes.show_fund_stand_window = true;
                                 }
                                 if ui.button("Expenses Evolution").clicked() {
-                                    self.show_expenses_evolution_window = true;
+                                    self.attributes.show_expenses_evolution_window = true;
                                 }
                             });
                             ui.end_row();
 
                             ui.menu_button("Plotting", |ui| {
                                 if ui.button("Funds Evolution").clicked() {
-                                    self.show_fund_evolution_plot_window = true;
+                                    self.attributes.show_fund_evolution_plot_window = true;
                                 }
                                 if ui.button("Expenses by Category and Month").clicked() {
-                                    self.show_expense_category_plot_window = true;
+                                    self.attributes.show_expense_category_plot_window = true;
                                 }
                             });
                             ui.end_row();
 
                             ui.menu_button("Browsing", |ui| {
                                 if ui.button("Last transactions").clicked() {
-                                    self.show_browse_last_transactions_window = true;
+                                    self.attributes.show_browse_last_transactions_window = true;
                                 }
                                 if ui.button("Last fund movements").clicked() {
-                                    self.show_browse_last_fund_movements_window = true;
+                                    self.attributes.show_browse_last_fund_movements_window = true;
                                 }
                             });
                             ui.end_row();
@@ -215,51 +219,51 @@ impl App for AppState {
                 });
         });
 
-        if self.show_input_entity_window {
+        if self.attributes.show_input_entity_window {
             self.handle_show_input_entity_window(ui);
         }
 
-        if self.show_input_account_window {
+        if self.attributes.show_input_account_window {
             self.handle_show_input_account_window(ui);
         }
 
-        if self.show_input_party_window {
+        if self.attributes.show_input_party_window {
             self.handle_show_input_party_window(ui);
         }
 
-        if self.show_input_transaction_window {
+        if self.attributes.show_input_transaction_window {
             self.handle_show_input_transaction_window(ui);
         }
 
-        if self.show_expense_summary_window {
+        if self.attributes.show_expense_summary_window {
             self.handle_show_expense_summary_window(ui)
         }
 
-        if self.show_fund_stand_window {
+        if self.attributes.show_fund_stand_window {
             self.handle_show_fund_stand_window(ui)
         }
 
-        if self.show_expenses_evolution_window {
+        if self.attributes.show_expenses_evolution_window {
             self.handle_show_expenses_evolution_window(ui)
         }
 
-        if self.show_browse_last_transactions_window {
+        if self.attributes.show_browse_last_transactions_window {
             self.handle_show_browse_last_transactions_window(ui)
         }
 
-        if self.show_browse_last_fund_movements_window {
+        if self.attributes.show_browse_last_fund_movements_window {
             self.handle_show_browse_last_fund_movements_window(ui);
         }
 
-        if self.show_fund_evolution_plot_window {
+        if self.attributes.show_fund_evolution_plot_window {
             self.handle_show_fund_evolution_plot(ui);
         }
 
-        if self.show_expense_category_plot_window {
+        if self.attributes.show_expense_category_plot_window {
             self.handle_show_expense_category_plot(ui);
         }
 
-        if self.show_error_window {
+        if self.attributes.show_error_window {
             self.handle_show_error_window(ui);
         }
     }

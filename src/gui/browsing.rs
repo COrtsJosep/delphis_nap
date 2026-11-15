@@ -6,7 +6,7 @@ use egui_async::StateWithData;
 
 impl AppState {
     fn is_valid_last_transactions_n(&self) -> bool {
-        let parsing_result = self.last_transactions_n_temptative.parse::<usize>();
+        let parsing_result = self.attributes.last_transactions_n_temptative.parse::<usize>();
         match parsing_result {
             Ok(_value) => true,
             Err(_e) => false,
@@ -14,7 +14,7 @@ impl AppState {
     }
 
     fn is_valid_last_fund_movements_n(&self) -> bool {
-        let parsing_result = self.last_fund_movements_n_temptative.parse::<usize>();
+        let parsing_result = self.attributes.last_fund_movements_n_temptative.parse::<usize>();
         match parsing_result {
             Ok(_value) => true,
             Err(_e) => false,
@@ -22,30 +22,30 @@ impl AppState {
     }
 
     pub fn handle_show_browse_last_transactions_window(&mut self, ctx: &egui::Context) -> () {
-        match self.party_bind.state() {
+        match self.attributes.party_bind.state() {
             StateWithData::Finished(party) => {
                 let db = self.financial_database.clone();
-                self.party = party.clone();
-                let party_id = self.to_delete_party_id;
+                self.attributes.party = party.clone();
+                let party_id = self.attributes.to_delete_party_id;
                 let fut = async move || { db.delete_party(party_id).await };
-                self.delete_party_bind.state_or_request(fut);
-                match self.delete_party_bind.state() {
+                self.attributes.delete_party_bind.state_or_request(fut);
+                match self.attributes.delete_party_bind.state() {
                     StateWithData::Finished(_) => {
-                        self.party_bind.clear();
-                        self.delete_party_bind.clear();
-                        self.show_input_party_window = true;
-                        self.show_browse_last_transactions_window = false;
+                        self.attributes.party_bind.clear();
+                        self.attributes.delete_party_bind.clear();
+                        self.attributes.show_input_party_window = true;
+                        self.attributes.show_browse_last_transactions_window = false;
                     },
                     StateWithData::Failed(e) => {
-                        self.error_message = e.to_string();
-                        self.show_error_window = true;
+                        self.attributes.error_message = e.to_string();
+                        self.attributes.show_error_window = true;
                     },
                     _ => {},
                 };
             },
             StateWithData::Failed(e) => {
-                self.error_message = e.to_string();
-                self.show_error_window = true;
+                self.attributes.error_message = e.to_string();
+                self.attributes.show_error_window = true;
             },
             _ => {},
         };
@@ -72,7 +72,7 @@ impl AppState {
                                     .spacing([45.0, 4.0])
                                     .show(ui, |ui| {
                                         ui.label("Number of records:").on_hover_text("Number of income/expense records to show.");
-                                        ui.text_edit_singleline(&mut self.last_transactions_n_temptative);
+                                        ui.text_edit_singleline(&mut self.attributes.last_transactions_n_temptative);
                                         if self.is_valid_last_transactions_n() {
                                             ui.colored_label(
                                                 Color32::from_rgb(110, 255, 110),
@@ -92,19 +92,20 @@ impl AppState {
                                     if self.is_valid_last_transactions_n() {
                                         if ui.button("Generate!").clicked() {
                                             let last_transactions_n = self
+                                                .attributes
                                                 .last_transactions_n_temptative
                                                 .parse::<i64>()
                                                 .expect("Failed to parse the number of last transactions.");
                                             let db = self.financial_database.clone();
                                             let fut =
                                                 async move { db.last_transactions(last_transactions_n).await };
-                                            self.last_transaction_views_bind.request(fut);
+                                            self.attributes.last_transaction_views_bind.request(fut);
                                         }
                                     }
                                 });
                                 ui.separator();
                             });
-                            match self.last_transaction_views_bind.state() {
+                            match self.attributes.last_transaction_views_bind.state() {
                                 StateWithData::Finished(last_transaction_views) => {
                                     strip.cell(|ui| {
                                         TableBuilder::new(ui)
@@ -135,10 +136,10 @@ impl AppState {
                                                             .on_hover_text("Removes the party from the database, and launches the input menu with an equal party already loaded")
                                                             .clicked() {
                                                             let db = self.financial_database.clone();
-                                                            self.to_delete_party_id = transaction_view.party_id;
-                                                            let party_id = self.to_delete_party_id;
+                                                            self.attributes.to_delete_party_id = transaction_view.party_id;
+                                                            let party_id = self.attributes.to_delete_party_id;
                                                             let fut = async move { db.party(party_id).await };
-                                                            self.party_bind.request(fut);
+                                                            self.attributes.party_bind.request(fut);
                                                         }
                                                     });
                                                 });
@@ -148,35 +149,35 @@ impl AppState {
                                     });
                                 },
                                 StateWithData::Failed(e) => {
-                                    self.error_message = e.to_string();
-                                    self.show_error_window = true;
+                                    self.attributes.error_message = e.to_string();
+                                    self.attributes.show_error_window = true;
                                 },
                                 _ => {},
                             };
                         });
                 });
                 if ctx.input(|i| i.viewport().close_requested()) {
-                    self.show_browse_last_transactions_window = false;
+                    self.attributes.show_browse_last_transactions_window = false;
                 }
             },
             );
     }
 
     pub fn handle_show_browse_last_fund_movements_window(&mut self, ctx: &egui::Context) -> () {
-        if self.reload_browse_account_string {
-            let browse_account_id = self.browse_account_id;
+        if self.attributes.reload_browse_account_string {
+            let browse_account_id = self.attributes.browse_account_id;
             let db = self.financial_database.clone();
             let fut = async move { db.account(browse_account_id).await };
-            self.account_bind.request(fut);
-            self.reload_browse_account_string = false;
+            self.attributes.account_bind.request(fut);
+            self.attributes.reload_browse_account_string = false;
         }
-        self.browse_account_string = match self.browse_account_id >= 0 {
+        self.attributes.browse_account_string = match self.attributes.browse_account_id >= 0 {
             true => {        
-                match self.account_bind.state() {
+                match self.attributes.account_bind.state() {
                     StateWithData::Finished(account) => account.to_string(),
                     StateWithData::Failed(e) => {
-                        self.error_message = e.to_string();
-                        self.show_error_window = true;
+                        self.attributes.error_message = e.to_string();
+                        self.attributes.show_error_window = true;
                         String::default()
                     },
                     _ => String::default(), 
@@ -185,29 +186,29 @@ impl AppState {
             false => String::from("All accounts"),
         };
         
-        match self.party_bind.state() {
+        match self.attributes.party_bind.state() {
             StateWithData::Finished(party) => {
                 let db = self.financial_database.clone();
-                self.party = party.clone();
-                let party_id = self.to_delete_party_id;
+                self.attributes.party = party.clone();
+                let party_id = self.attributes.to_delete_party_id;
                 let fut = async move || { db.delete_party(party_id).await };
-                match self.delete_party_bind.state_or_request(fut) {
+                match self.attributes.delete_party_bind.state_or_request(fut) {
                     StateWithData::Finished(_) => {
-                        self.party_bind.clear();
-                        self.delete_party_bind.clear();
-                        self.show_input_party_window = true;
-                        self.show_browse_last_fund_movements_window = false;
+                        self.attributes.party_bind.clear();
+                        self.attributes.delete_party_bind.clear();
+                        self.attributes.show_input_party_window = true;
+                        self.attributes.show_browse_last_fund_movements_window = false;
                     },
                     StateWithData::Failed(e) => {
-                        self.error_message = e.to_string();
-                        self.show_error_window = true;
+                        self.attributes.error_message = e.to_string();
+                        self.attributes.show_error_window = true;
                     },
                     _ => {},
                 };
             },
             StateWithData::Failed(e) => {
-                self.error_message = e.to_string();
-                self.show_error_window = true;
+                self.attributes.error_message = e.to_string();
+                self.attributes.show_error_window = true;
             },
             _ => {},
         };
@@ -234,7 +235,7 @@ impl AppState {
                                     .spacing([45.0, 4.0])
                                     .show(ui, |ui| {
                                         ui.label("Number of records:").on_hover_text("Number of fund movement records to show.");
-                                        ui.text_edit_singleline(&mut self.last_fund_movements_n_temptative);
+                                        ui.text_edit_singleline(&mut self.attributes.last_fund_movements_n_temptative);
                                         if self.is_valid_last_fund_movements_n() {
                                             ui.colored_label(
                                                 Color32::from_rgb(110, 255, 110),
@@ -251,14 +252,14 @@ impl AppState {
                                         ui.label("Account:")
                                             .on_hover_text("Account to filter for.");
                                         ComboBox::from_id_salt("Account")
-                                            .selected_text(format!("{}", self.browse_account_string))
+                                            .selected_text(format!("{}", self.attributes.browse_account_string))
                                             .show_ui(ui, |ui| {
                                                 if ui.selectable_value(
-                                                    &mut self.browse_account_id,
+                                                    &mut self.attributes.browse_account_id,
                                                     -1,
                                                     String::from("All accounts")
                                                 ).clicked() {
-                                                    self.reload_browse_account_string = true;
+                                                    self.attributes.reload_browse_account_string = true;
                                                 }
                                                 
                                                 let db = self.financial_database.clone();
@@ -271,24 +272,24 @@ impl AppState {
                                                     }
                                                     Ok(accounts)
                                                 };
-                                                match self.accounts_bind.state_or_request(fut) {
+                                                match self.attributes.accounts_bind.state_or_request(fut) {
                                                     StateWithData::Finished(iterator) => {
                                                         for (account_id, account) in iterator {
                                                             if ui.selectable_value(
-                                                                &mut self.browse_account_id,
+                                                                &mut self.attributes.browse_account_id,
                                                                 *account_id,
                                                                 format!(
                                                                     "{:}",
                                                                     account.to_string()
                                                                 ),
                                                             ).clicked() {
-                                                                self.reload_browse_account_string = true;    
+                                                                self.attributes.reload_browse_account_string = true;    
                                                             }
                                                         }
                                                     },
                                                     StateWithData::Failed(e) => {
-                                                        self.error_message = e.to_string();
-                                                        self.show_error_window = true;
+                                                        self.attributes.error_message = e.to_string();
+                                                        self.attributes.show_error_window = true;
                                                     },
                                                     _ => {},
                                                 };
@@ -301,19 +302,20 @@ impl AppState {
                                     if self.is_valid_last_fund_movements_n() {
                                         if ui.button("Generate!").clicked() {
                                             let last_fund_movements_n = self
+                                                .attributes
                                                 .last_fund_movements_n_temptative
                                                 .parse::<i64>()
                                                 .expect("Failed to parse the number of last fund_movements.");
                                             let db = self.financial_database.clone();
-                                            let browse_account_id = self.browse_account_id;
+                                            let browse_account_id = self.attributes.browse_account_id;
                                             let fut = async move { db.last_fund_movements(last_fund_movements_n, browse_account_id).await };
-                                            self.last_fund_movements_bind.request(fut);
+                                            self.attributes.last_fund_movements_bind.request(fut);
                                         }
                                     }
                                 });
                                 ui.separator();
                             });
-                            match self.last_fund_movements_bind.state() {
+                            match self.attributes.last_fund_movements_bind.state() {
                                 StateWithData::Finished(last_fund_movement_views) => {
                                     strip.cell(|ui| {
                                         TableBuilder::new(ui)
@@ -341,10 +343,10 @@ impl AppState {
                                                             .on_hover_text("Removes the party from the database, and launches the input menu with an equal party already loaded")
                                                             .clicked() {
                                                             let db = self.financial_database.clone();
-                                                            self.to_delete_party_id = fund_movement_view.party_id;
-                                                            let party_id = self.to_delete_party_id;
+                                                            self.attributes.to_delete_party_id = fund_movement_view.party_id;
+                                                            let party_id = self.attributes.to_delete_party_id;
                                                             let fut = async move { db.party(party_id).await };
-                                                            self.party_bind.request(fut);
+                                                            self.attributes.party_bind.request(fut);
                                                         }
                                                     });
                                                 });
@@ -354,15 +356,15 @@ impl AppState {
                                     });
                                 },
                                 StateWithData::Failed(e) => {
-                                    self.error_message = e.to_string();
-                                    self.show_error_window = true;
+                                    self.attributes.error_message = e.to_string();
+                                    self.attributes.show_error_window = true;
                                 },
                                 _ => {},
                             };
                         });
                 });
                 if ctx.input(|i| i.viewport().close_requested()) {
-                    self.show_browse_last_fund_movements_window = false;
+                    self.attributes.show_browse_last_fund_movements_window = false;
                 }
             },
             );

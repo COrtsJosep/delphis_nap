@@ -36,14 +36,14 @@ impl AppState {
                                         ComboBox::from_id_salt("Fund evolution plot currency")
                                             .selected_text(format!(
                                                 "{}",
-                                                self.fund_evolution_plot_currency
+                                                self.attributes.fund_evolution_plot_currency
                                             ))
                                             .show_ui(ui, |ui| {
                                                 for possible_fund_evolution_plot_currency in
                                                     Currency::iter()
                                                 {
                                                     ui.selectable_value(
-                                            &mut self.fund_evolution_plot_currency,
+                                            &mut self.attributes.fund_evolution_plot_currency,
                                             possible_fund_evolution_plot_currency.clone(),
                                             format!("{possible_fund_evolution_plot_currency}"),
                                         );
@@ -54,22 +54,22 @@ impl AppState {
                                         ui.label("");
                                         if ui.button("Generate!").clicked() {
                                             let currency =
-                                                self.fund_evolution_plot_currency.clone();
+                                                self.attributes.fund_evolution_plot_currency.clone();
                                             let db = self.financial_database.clone();
                                             let fut =
                                                 async move { db.funds_evolution(&currency).await };
-                                            self.fund_evolution_plot_bind.request(fut);
-                                            self.fund_evolution_plot_clear_requested = true;
+                                            self.attributes.fund_evolution_plot_bind.request(fut);
+                                            self.attributes.fund_evolution_plot_clear_requested = true;
                                         }
-                                        match self.fund_evolution_plot_bind.state() {
+                                        match self.attributes.fund_evolution_plot_bind.state() {
                                             StateWithData::Failed(e) => {
-                                                self.error_message = e.to_string();
-                                                self.show_error_window = true;
+                                                self.attributes.error_message = e.to_string();
+                                                self.attributes.show_error_window = true;
                                             }
                                             StateWithData::Finished(_) => {
-                                                if self.fund_evolution_plot_clear_requested {
+                                                if self.attributes.fund_evolution_plot_clear_requested {
                                                     ui.ctx().forget_all_images();
-                                                    self.fund_evolution_plot_clear_requested =
+                                                    self.attributes.fund_evolution_plot_clear_requested =
                                                         false;
                                                 }
                                             }
@@ -85,7 +85,7 @@ impl AppState {
                         });
                 });
                 if ui.ctx().input(|i| i.viewport().close_requested()) {
-                    self.show_fund_evolution_plot_window = false;
+                    self.attributes.show_fund_evolution_plot_window = false;
                 }
             },
         );
@@ -119,14 +119,14 @@ impl AppState {
                                         ComboBox::from_id_salt("Expense category plot currency")
                                             .selected_text(format!(
                                                 "{}",
-                                                self.expense_category_plot_currency
+                                                self.attributes.expense_category_plot_currency
                                             ))
                                             .show_ui(ui, |ui| {
                                                 for possible_expense_category_plot_currency in
                                                     Currency::iter()
                                                 {
                                                     ui.selectable_value(
-                                            &mut self.expense_category_plot_currency,
+                                            &mut self.attributes.expense_category_plot_currency,
                                             possible_expense_category_plot_currency.clone(),
                                             format!("{possible_expense_category_plot_currency}"),
                                         );
@@ -140,14 +140,14 @@ impl AppState {
                                         ComboBox::from_id_salt("Expense category plot type")
                                             .selected_text(format!(
                                                 "{}",
-                                                self.expense_category_plot_type
+                                                self.attributes.expense_category_plot_type
                                             ))
                                             .show_ui(ui, |ui| {
                                                 for possible_expense_category_plot_type in
                                                     BarplotType::iter()
                                                 {
                                                     ui.selectable_value(
-                                            &mut self.expense_category_plot_type,
+                                            &mut self.attributes.expense_category_plot_type,
                                             possible_expense_category_plot_type.clone(),
                                             format!("{possible_expense_category_plot_type}"),
                                         );
@@ -158,23 +158,23 @@ impl AppState {
                                         ui.label("");
                                         if ui.button("Generate!").clicked() {
                                             let currency =
-                                                self.expense_category_plot_currency.clone();
-                                            let plot_type = self.expense_category_plot_type.clone();
+                                                self.attributes.expense_category_plot_currency.clone();
+                                            let plot_type = self.attributes.expense_category_plot_type.clone();
                                             let db = self.financial_database.clone();
                                             let fut =
                                                 async move { db.monthly_expenses(&currency, &plot_type).await };
-                                            self.expense_category_plot_bind.request(fut);
-                                            self.expense_category_plot_clear_requested = true;
+                                            self.attributes.expense_category_plot_bind.request(fut);
+                                            self.attributes.expense_category_plot_clear_requested = true;
                                         }
-                                        match self.expense_category_plot_bind.state() {
+                                        match self.attributes.expense_category_plot_bind.state() {
                                             StateWithData::Failed(e) => {
-                                                self.error_message = e.to_string();
-                                                self.show_error_window = true;
+                                                self.attributes.error_message = e.to_string();
+                                                self.attributes.show_error_window = true;
                                             }
                                             StateWithData::Finished(_) => {
-                                                if self.expense_category_plot_clear_requested {
+                                                if self.attributes.expense_category_plot_clear_requested {
                                                     ui.ctx().forget_all_images();
-                                                    self.expense_category_plot_clear_requested =
+                                                    self.attributes.expense_category_plot_clear_requested =
                                                         false;
                                                 }
                                             }
@@ -190,7 +190,7 @@ impl AppState {
                         });
                 });
                 if ctx.input(|i| i.viewport().close_requested()) {
-                    self.show_expense_category_plot_window = false;
+                    self.attributes.show_expense_category_plot_window = false;
                 }
             },
         );

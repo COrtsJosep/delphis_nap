@@ -33,20 +33,20 @@ impl AppState {
                                     .spacing([45.0, 4.0])
                                     .show(ui, |ui| {
                                         ui.label("Start date:").on_hover_text("Include expenses in the summary starting on the specified date, included.");
-                                        ui.add(DatePickerButton::new(&mut self.expense_summary_date_from).id_salt("date_from"));
+                                        ui.add(DatePickerButton::new(&mut self.attributes.expense_summary_date_from).id_salt("date_from"));
                                         ui.end_row();
 
                                         ui.label("End date:").on_hover_text("Include expenses in the summary until the specified date, included.");
-                                        ui.add(DatePickerButton::new(&mut self.expense_summary_date_to).id_salt("date_to"));
+                                        ui.add(DatePickerButton::new(&mut self.attributes.expense_summary_date_to).id_salt("date_to"));
                                         ui.end_row();
 
                                         ui.label("Currency:").on_hover_text("Currency in which to express the ammounts.");
                                         ComboBox::from_id_salt("Expense summary currency")
-                                            .selected_text(format!("{}", self.expense_summary_currency))
+                                            .selected_text(format!("{}", self.attributes.expense_summary_currency))
                                             .show_ui(ui, |ui| {
                                                 for possible_expense_summary_currency in Currency::iter() {
                                                     ui.selectable_value(
-                                                        &mut self.expense_summary_currency,
+                                                        &mut self.attributes.expense_summary_currency,
                                                         possible_expense_summary_currency.clone(),
                                                         format!("{possible_expense_summary_currency}"),
                                                     );
@@ -56,20 +56,20 @@ impl AppState {
 
                                         ui.label("");
                                         if ui.button("Generate!").clicked() {
-                                            let date_from = self.expense_summary_date_from.clone();
-                                            let date_to = self.expense_summary_date_to.clone();
+                                            let date_from = self.attributes.expense_summary_date_from.clone();
+                                            let date_to = self.attributes.expense_summary_date_to.clone();
                                             let currency =
-                                                self.expense_summary_currency.clone();
+                                                self.attributes.expense_summary_currency.clone();
                                             let db = self.financial_database.clone();
                                             let fut =
                                                 async move { db.expenses_summary(date_from, date_to, &currency).await };
-                                            self.expense_summary_bind.request(fut);
+                                            self.attributes.expense_summary_bind.request(fut);
                                         }
                                     });
                                 ui.separator();
                             });
 
-                            match self.expense_summary_bind.state() {
+                            match self.attributes.expense_summary_bind.state() {
                                 StateWithData::Finished(expense_summary_rows) => {
                                     strip.cell(|ui| {
                                         TableBuilder::new(ui)
@@ -108,13 +108,13 @@ impl AppState {
                                         ui.separator();
                                     });
                                 },
-                                StateWithData::Failed(e) => {self.error_message = e.to_string(); self.show_error_window = true;},
+                                StateWithData::Failed(e) => {self.attributes.error_message = e.to_string(); self.attributes.show_error_window = true;},
                                 _ => {},
                             };
                         });
                     });
                 if ctx.input(|i| i.viewport().close_requested()) {
-                    self.show_expense_summary_window = false;
+                    self.attributes.show_expense_summary_window = false;
                 }
             },
         );
@@ -132,7 +132,7 @@ impl AppState {
                 );
 
                 egui::CentralPanel::default().show_inside(ctx, |ui| {
-                    let currency_label: String = self.current_fund_stand_prospective_currency.clone().map_or("None".to_string(), |currency| currency.to_string());
+                    let currency_label: String = self.attributes.current_fund_stand_prospective_currency.clone().map_or("None".to_string(), |currency| currency.to_string());
 
 
                     StripBuilder::new(ui)
@@ -151,13 +151,13 @@ impl AppState {
                                             .show_ui(ui, |ui| {
                                                 for possible_current_fund_stand_currency in Currency::iter() {
                                                     ui.selectable_value(
-                                                        &mut self.current_fund_stand_prospective_currency,
+                                                        &mut self.attributes.current_fund_stand_prospective_currency,
                                         Some(possible_current_fund_stand_currency.clone()),
                                         format!("{possible_current_fund_stand_currency}"),
                                         );
                                                 }
                                                 ui.selectable_value(
-                                                    &mut self.current_fund_stand_prospective_currency,
+                                                    &mut self.attributes.current_fund_stand_prospective_currency,
                                                     None,
                                                     String::from("None")
                                                     );
@@ -167,25 +167,25 @@ impl AppState {
                                         ui.label("");
                                         if ui.button("Generate!").clicked() {
                                             let currency =
-                                                self.current_fund_stand_prospective_currency.clone();
+                                                self.attributes.current_fund_stand_prospective_currency.clone();
                                             let db = self.financial_database.clone();
                                             let fut =
                                                 async move { db.current_fund_stand(currency.as_ref()).await };
-                                            self.current_fund_stand_bind.request(fut);
-                                            self.current_fund_stand_current_currency = self.current_fund_stand_prospective_currency.clone();
+                                            self.attributes.current_fund_stand_bind.request(fut);
+                                            self.attributes.current_fund_stand_current_currency = self.attributes.current_fund_stand_prospective_currency.clone();
                                         }
                                     });
                                 ui.separator();
                             });
-                            match self.current_fund_stand_bind.state() {
+                            match self.attributes.current_fund_stand_bind.state() {
                                 StateWithData::Finished(current_fund_stand_rows) => {
                                     strip.cell(|ui| {
                                         TableBuilder::new(ui)
-                                                .columns(Column::auto().resizable(true), match self.current_fund_stand_current_currency.clone() {Some(_c) => 4, None => 5})
+                                                .columns(Column::auto().resizable(true), match self.attributes.current_fund_stand_current_currency.clone() {Some(_c) => 4, None => 5})
                                                 .striped(true)
                                                 .cell_layout(Layout::right_to_left(Align::Center))
                                                 .header(20.0, |mut header| {
-                                                    let column_names: Vec<String> = match self.current_fund_stand_current_currency.clone() {
+                                                    let column_names: Vec<String> = match self.attributes.current_fund_stand_current_currency.clone() {
                                                         Some(c) => vec!["Name".into(), "Country".into(), "Account Type".into(), c.to_string()],
                                                         None => vec!["Name".into(), "Country".into(), "Currency".into(), "Account Type".into(), "Value".into()]
                                                     };
@@ -203,7 +203,7 @@ impl AppState {
                                                             ui.label(current_fund_stand_row.name.clone());});
                                                             row_ui.col(|ui| {
                                                             ui.label(current_fund_stand_row.country.clone());});
-                                                            match self.current_fund_stand_current_currency.clone() {
+                                                            match self.attributes.current_fund_stand_current_currency.clone() {
                                                                 Some(_c) => {},
                                                                 None => {row_ui.col(|ui| {ui.label(current_fund_stand_row.currency.clone());});}
                                                             }
@@ -215,13 +215,13 @@ impl AppState {
                                         ui.separator();
                                     });
                                 },
-                                StateWithData::Failed(e) => {self.error_message = e.to_string(); self.show_error_window = true;},
+                                StateWithData::Failed(e) => {self.attributes.error_message = e.to_string(); self.attributes.show_error_window = true;},
                                 _ => {},
                             }
                         });
                 });
                 if ctx.input(|i| i.viewport().close_requested()) {
-                    self.show_fund_stand_window = false;
+                    self.attributes.show_fund_stand_window = false;
                 }
             },
         )
@@ -239,9 +239,9 @@ impl AppState {
                 );
 
                 egui::CentralPanel::default().show_inside(ctx, |ui| {
-                    let currency_label: String = self.expenses_evolution_currency.to_string();
-                    let time_unit_label_prospective: String = self.expenses_evolution_time_unit_prospective.to_string();
-                    let time_unit_label: String = self.expenses_evolution_time_unit.to_string();
+                    let currency_label: String = self.attributes.expenses_evolution_currency.to_string();
+                    let time_unit_label_prospective: String = self.attributes.expenses_evolution_time_unit_prospective.to_string();
+                    let time_unit_label: String = self.attributes.expenses_evolution_time_unit.to_string();
 
                     StripBuilder::new(ui)
                         .size(Size::exact(40.0))
@@ -263,7 +263,7 @@ impl AppState {
                                                     Currency::iter()
                                                 {
                                                     ui.selectable_value(
-                                                        &mut self.expenses_evolution_currency,
+                                                        &mut self.attributes.expenses_evolution_currency,
                                         possible_expenses_evolution_currency.clone(),
                                         format!("{possible_expenses_evolution_currency}"),
                                         );
@@ -280,7 +280,7 @@ impl AppState {
                                                     TimeUnit::iter()
                                                 {
                                                     ui.selectable_value(
-                                                        &mut self.expenses_evolution_time_unit_prospective,
+                                                        &mut self.attributes.expenses_evolution_time_unit_prospective,
                                         possible_expenses_evolution_time_unit.clone(),
                                         format!("{possible_expenses_evolution_time_unit}"),
                                         );
@@ -291,19 +291,19 @@ impl AppState {
                                         ui.label("");
                                         if ui.button("Generate!").clicked() {
                                             let currency =
-                                                self.expenses_evolution_currency.clone();
-                                            self.expenses_evolution_time_unit =
-                                                self.expenses_evolution_time_unit_prospective.clone();
-                                            let time_unit = self.expenses_evolution_time_unit.clone();
+                                                self.attributes.expenses_evolution_currency.clone();
+                                            self.attributes.expenses_evolution_time_unit =
+                                                self.attributes.expenses_evolution_time_unit_prospective.clone();
+                                            let time_unit = self.attributes.expenses_evolution_time_unit.clone();
                                             let db = self.financial_database.clone();
                                             let fut =
                                                 async move { db.evolution_table(&currency, &time_unit).await };
-                                            self.expenses_evolution_table_bind.request(fut);
+                                            self.attributes.expenses_evolution_table_bind.request(fut);
                                         }
                                     });
                                 ui.separator();
                             });
-                            match self.expenses_evolution_table_bind.state() {
+                            match self.attributes.expenses_evolution_table_bind.state() {
                                 StateWithData::Finished(result) => {
                                     let expenses_evolution_unique_categories = &result.0;
                                     let expenses_evolution_rows = &result.1;
@@ -359,8 +359,8 @@ impl AppState {
                                     });
                                 },
                                 StateWithData::Failed(e) => {
-                                    self.error_message = e.to_string();
-                                    self.show_error_window = true;
+                                    self.attributes.error_message = e.to_string();
+                                    self.attributes.show_error_window = true;
                                 },
                                 _ => {},
                             };
@@ -370,7 +370,7 @@ impl AppState {
                         });
                 });
                 if ctx.input(|i| i.viewport().close_requested()) {
-                    self.show_expenses_evolution_window = false;
+                    self.attributes.show_expenses_evolution_window = false;
                 }
             },
         )
