@@ -11,6 +11,7 @@ use jiff::{civil::Date, Zoned};
 use sqlx::{migrate::MigrateDatabase, sqlite::SqlitePool, Sqlite};
 use std::io::Cursor;
 use std::path::Path;
+use std::fs;
 use strum::IntoEnumIterator;
 use tokio::runtime::Runtime;
 
@@ -32,6 +33,7 @@ struct ECBRecord {
 
 impl FinancialDataBase {
     async fn first_boot(financial_database_url: &str) -> Result<SqlitePool, sqlx::Error> {
+        fs::create_dir_all("./data").expect("Failed to create data/ directory!");
         Sqlite::create_database(financial_database_url).await.expect("Attempted to create new SQLite database, but there already exists one! This should never happen.");
         println!("New database created!");
         let pool = SqlitePool::connect(financial_database_url).await?;
