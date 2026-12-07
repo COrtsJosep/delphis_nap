@@ -71,7 +71,12 @@ impl FinancialDataBase {
             .fetch_one(&self.pool)
             .await;
         let party_id: i64 = match query_result {
-            Ok(id) => id.max_party_id.unwrap() + 1i64,
+            Ok(id) => {
+                match id.max_party_id {
+                    None => 0i64,
+                    Some(max_party_id) => max_party_id + 1i64,
+                }
+            },
             Err(_e) => 0i64,
         };
 
