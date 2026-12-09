@@ -7,3 +7,4 @@ select
 	?,  -- currency_to
 	1.0
 from dates
+where dates.date > (select max(date) from currency_exchanges)

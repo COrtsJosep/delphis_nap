@@ -327,10 +327,9 @@ impl FinancialDataBase {
             .await?;
         }     
 
-        sqlx::query!("drop table if exists currency_exchanges")
+        sqlx::query!("delete from currency_exchanges where date > (select max(date) from ecb_exchanges)")
             .execute(pool)
             .await?;
-
 
         sqlx::query_file!("src/queries/table_creation/create_currency_exchange_table.sql")
             .execute(pool)

@@ -29,3 +29,4 @@ left join ecb_exchanges_windowed
 	on ecb_exchanges_windowed.date_from <= dates.date
 	and dates.date < ecb_exchanges_windowed.date_to
 	and ecb_exchanges_windowed.date_to is not null -- filter out last row (3000-12-31)
+where dates.date > (select max(date) from currency_exchanges)
