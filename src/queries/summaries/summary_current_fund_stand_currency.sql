@@ -27,7 +27,7 @@ from accounts
 		on currency_exchanges_from_eur.date = current_date
 		and currency_exchanges_from_eur.currency_to = ?
 		and currency_exchanges_from_eur.currency_from = 'EUR'
-where accounts.initial_balance + coalesce(fund_changes.value, 0.0) >= 0.01
+where abs(accounts.initial_balance + coalesce(fund_changes.value, 0.0)) >= 0.01
 group by
 	accounts.name,
 	accounts.country,

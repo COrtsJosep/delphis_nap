@@ -3,7 +3,7 @@ select
 	accounts.country,
 	accounts.currency,
 	accounts.account_type,
-	accounts.initial_balance + fund_changes.value as current_value
+	accounts.initial_balance + fund_changes.value as "current_value!: f64"
 from accounts
 	left join (
 		select
@@ -15,7 +15,7 @@ from accounts
 	) as fund_changes
 	on accounts.account_id = fund_changes.account_id
 	and accounts.currency = fund_changes.currency
-where accounts.initial_balance + fund_changes.value >= 0.01
+where abs(accounts.initial_balance + fund_changes.value) >= 0.01
 order by
 	accounts.country,
 	accounts.currency,
