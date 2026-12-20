@@ -346,6 +346,8 @@ impl FinancialDataBase {
                     currency_from,
                     currency_to,
                     currency_from,
+                    currency_to,
+                    currency_from,
                     currency_to
                 )
                 .execute(pool)
@@ -395,6 +397,8 @@ impl FinancialDataBase {
                     currency_from,
                     currency_to,
                     currency_from,
+                    currency_to,
+                    currency_from,
                     currency_to
                 )
                 .execute(pool)
@@ -413,6 +417,8 @@ impl FinancialDataBase {
                     currency_from,
                     currency_to,
                     currency_from,
+                    currency_to,
+                    currency_from
                 )
                 .execute(pool)
                 .await?;
