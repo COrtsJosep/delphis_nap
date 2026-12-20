@@ -62,12 +62,12 @@ impl Party {
         self.transactions.iter()
     }
 
-    pub(crate) fn is_empty(&self) -> bool {
-        self.transactions.is_empty()
+    pub(crate) fn remove(&mut self, i: usize) -> () {
+        let _ = self.transactions.remove(i);        
     }
-
-    pub(crate) fn remove(&mut self, i: usize) -> Transaction {
-        self.transactions.remove(i)
+    
+    pub(crate) fn transaction(&mut self, i: usize) -> Option<&Transaction> {
+        self.transactions.get(i).clone() 
     }
 }
 

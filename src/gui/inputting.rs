@@ -383,7 +383,7 @@ impl AppState {
             },
         );
     }
-    pub fn handle_show_input_party_window(&mut self, ctx: &egui::Context) -> () {
+    pub fn handle_show_input_party_window(&mut self, ctx: &egui::Context) -> () {       
         match self.attributes.insert_party_bind.state() {
             StateWithData::Finished(_) => {
                 self.clear_fields();
@@ -395,8 +395,8 @@ impl AppState {
                 self.attributes.show_error_window = true; 
             },
             _ => {},
-        }
-                                            
+        }  
+        
         ctx.show_viewport_immediate(
             egui::ViewportId::from_hash_of("input_party_window"),
             egui::ViewportBuilder::default()
@@ -425,7 +425,7 @@ impl AppState {
                             });
                             strip.cell(|ui| {
                                 TableBuilder::new(ui)
-                                    .columns(Column::auto().resizable(true).at_least(50.0), 5)
+                                    .columns(Column::auto().resizable(true).at_least(50.0), 6)
                                     .striped(true)
                                     .cell_layout(Layout::right_to_left(Align::Center))
                                     .header(20.0, |mut header| {
@@ -434,7 +434,8 @@ impl AppState {
                                             "Value",
                                             "Currency",
                                             "Date",
-                                            "Action",
+                                            "Edit",
+                                            "Remove",
                                         ] {
                                             header.col(|ui| {
                                                 ui.strong(column_name).on_hover_text(column_name);
@@ -442,28 +443,6 @@ impl AppState {
                                         }
                                     })
                                     .body(|mut body| {
-                                        if self.attributes.party.is_empty() {
-                                            body.row(30.0, |mut row| {
-                                                row.col(|ui| {
-                                                    ui.label("Nothing");
-                                                });
-                                                row.col(|ui| {
-                                                    ui.label("to");
-                                                });
-                                                row.col(|ui| {
-                                                    ui.label("show");
-                                                });
-                                                row.col(|ui| {
-                                                    ui.label("here");
-                                                });
-                                                row.col(|ui| {
-                                                    ui.label("yet");
-                                                });
-                                            })
-                                        }
-
-                                        let mut i_remove = 0;
-                                        let mut remove = false;
                                         for (i, transaction) in self.attributes.party.iter().enumerate() {
                                             body.row(30.0, |mut row| {
                                                 row.col(|ui| {
@@ -480,99 +459,122 @@ impl AppState {
                                                 });
                                                 row.col(|ui| {
                                                     if ui
-                                                        .button("Edit/Remove")
+                                                        .button("Edit")
+                                                        .on_hover_text(
+                                                            "Opens the transaction editor",
+                                                        )
+                                                        .clicked()
+                                                    {
+                                                        self.attributes.transaction_toedit_i = Some(i);
+                                                        self.attributes.transaction_toedit = true;
+                                                    }
+                                                });
+                                                row.col(|ui| {
+                                                    if ui
+                                                        .button("Remove")
                                                         .on_hover_text(
                                                             "Removes transaction from the party",
                                                         )
                                                         .clicked()
                                                     {
-                                                        i_remove = i;
-                                                        remove = true;
+                                                        self.attributes.transaction_toremove_i = Some(i);
+                                                        self.attributes.transaction_toremove = true;
                                                     }
                                                 });
                                             });
                                         }
-                                        if remove {
-                                            let removed_transaction: Transaction =
-                                                self.attributes.party.remove(i_remove);
-
-                                            match removed_transaction {
-                                                // unpack the attributes of
-                                                // the transaction
-                                                Transaction::Income {
-                                                    value,
-                                                    currency,
-                                                    date,
-                                                    category,
-                                                    subcategory,
-                                                    description,
-                                                    entity_id,
-                                                } => {
-                                                    self.attributes.transaction_type = TransactionType::Income;
-                                                    self.attributes.transaction_value = value;
-                                                    self.attributes.transaction_value_tentative =
-                                                        value.to_string();
-                                                    self.attributes.transaction_currency = currency;
-                                                    self.attributes.transaction_date = date;
-                                                    self.attributes.transaction_category = category;
-                                                    self.attributes.transaction_subcategory = subcategory;
-                                                    self.attributes.transaction_description = description;
-                                                    self.attributes.transaction_entity_id = entity_id;
-                                                }
-                                                Transaction::Expense {
-                                                    value,
-                                                    currency,
-                                                    date,
-                                                    category,
-                                                    subcategory,
-                                                    description,
-                                                    entity_id,
-                                                } => {
-                                                    self.attributes.transaction_type =
-                                                        TransactionType::Expense;
-                                                    self.attributes.transaction_value = value;
-                                                    self.attributes.transaction_value_tentative =
-                                                        value.to_string();
-                                                    self.attributes.transaction_currency = currency;
-                                                    self.attributes.transaction_date = date;
-                                                    self.attributes.transaction_category = category;
-                                                    self.attributes.transaction_subcategory = subcategory;
-                                                    self.attributes.transaction_description = description;
-                                                    self.attributes.transaction_entity_id = entity_id;
-                                                }
-                                                Transaction::Credit {
-                                                    value,
-                                                    currency,
-                                                    date,
-                                                    account_id,
-                                                } => {
-                                                    self.attributes.transaction_type = TransactionType::Credit;
-                                                    self.attributes.transaction_value = value;
-                                                    self.attributes.transaction_value_tentative =
-                                                        value.to_string();
-                                                    self.attributes.transaction_currency = currency;
-                                                    self.attributes.transaction_date = date;
-                                                    self.attributes.transaction_account_id = account_id;
-                                                }
-                                                Transaction::Debit {
-                                                    value,
-                                                    currency,
-                                                    date,
-                                                    account_id,
-                                                } => {
-                                                    self.attributes.transaction_type = TransactionType::Debit;
-                                                    self.attributes.transaction_value = value;
-                                                    self.attributes.transaction_value_tentative =
-                                                        value.to_string();
-                                                    self.attributes.transaction_currency = currency;
-                                                    self.attributes.transaction_date = date;
-                                                    self.attributes.transaction_account_id = account_id;
-                                                }
-                                            }
-
-                                            self.attributes.show_input_transaction_window = true;
-                                        }
                                     });
+                                    if self.attributes.transaction_toedit & self.attributes.transaction_toedit_i.is_some() {
+                                        let toedit_transaction: Transaction =
+                                            self
+                                                .attributes
+                                                .party
+                                                .transaction(self.attributes.transaction_toedit_i.unwrap())
+                                                .unwrap() // safe because iterated over the vec
+                                                .clone();
+                                        
+                                        match toedit_transaction {
+                                            // unpack the attributes of
+                                            // the transaction
+                                            Transaction::Income {
+                                                value,
+                                                currency,
+                                                date,
+                                                category,
+                                                subcategory,
+                                                description,
+                                                entity_id,
+                                            } => {
+                                                self.attributes.transaction_type = TransactionType::Income;
+                                                self.attributes.transaction_value = value;
+                                                self.attributes.transaction_value_tentative =
+                                                    value.to_string();
+                                                self.attributes.transaction_currency = currency;
+                                                self.attributes.transaction_date = date;
+                                                self.attributes.transaction_category = category;
+                                                self.attributes.transaction_subcategory = subcategory;
+                                                self.attributes.transaction_description = description;
+                                                self.attributes.transaction_entity_id = entity_id;
+                                            }
+                                            Transaction::Expense {
+                                                value,
+                                                currency,
+                                                date,
+                                                category,
+                                                subcategory,
+                                                description,
+                                                entity_id,
+                                            } => {
+                                                self.attributes.transaction_type =
+                                                    TransactionType::Expense;
+                                                self.attributes.transaction_value = value;
+                                                self.attributes.transaction_value_tentative =
+                                                    value.to_string();
+                                                self.attributes.transaction_currency = currency;
+                                                self.attributes.transaction_date = date;
+                                                self.attributes.transaction_category = category;
+                                                self.attributes.transaction_subcategory = subcategory;
+                                                self.attributes.transaction_description = description;
+                                                self.attributes.transaction_entity_id = entity_id;
+                                            }
+                                            Transaction::Credit {
+                                                value,
+                                                currency,
+                                                date,
+                                                account_id,
+                                            } => {
+                                                self.attributes.transaction_type = TransactionType::Credit;
+                                                self.attributes.transaction_value = value;
+                                                self.attributes.transaction_value_tentative =
+                                                    value.to_string();
+                                                self.attributes.transaction_currency = currency;
+                                                self.attributes.transaction_date = date;
+                                                self.attributes.transaction_account_id = account_id;
+                                            }
+                                            Transaction::Debit {
+                                                value,
+                                                currency,
+                                                date,
+                                                account_id,
+                                            } => {
+                                                self.attributes.transaction_type = TransactionType::Debit;
+                                                self.attributes.transaction_value = value;
+                                                self.attributes.transaction_value_tentative =
+                                                    value.to_string();
+                                                self.attributes.transaction_currency = currency;
+                                                self.attributes.transaction_date = date;
+                                                self.attributes.transaction_account_id = account_id;
+                                            }
+                                        }
+                                        self.attributes.poll_account_data = true;
+                                        self.attributes.poll_entity_string = true;
+                                        self.attributes.transaction_toedit = false;
+                                        self.attributes.show_input_transaction_window = true;
+                                    }
+                                    if self.attributes.transaction_toremove & self.attributes.transaction_toremove_i.is_some() {
+                                        self.attributes.party.remove(self.attributes.transaction_toremove_i.unwrap());
+                                        self.attributes.transaction_toremove = false;
+                                    }
                             });
                             strip.cell(|ui| {
                                 ui.separator();
@@ -959,7 +961,15 @@ impl AppState {
                             };
 
                             if ui.button("Add transaction").clicked() {
+                                match self.attributes.transaction_toedit_i {
+                                    Some(i) => {
+                                        self.attributes.party.remove(i);
+                                        self.attributes.transaction_toedit = false;
+                                        },
+                                    None => {},
+                                }
                                 self.attributes.party.add_transaction(transaction);
+                                self.attributes.transaction_toedit_i = None;
                                 self.clear_transaction_fields();
 
                                 self.attributes.show_input_transaction_window = false;

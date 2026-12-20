@@ -120,6 +120,10 @@ pub struct AppAttributes {
     transaction_account_currency: Currency,
     transaction_type: TransactionType,
     transaction_filter: String,
+    transaction_toremove: bool,
+    transaction_toremove_i: Option<usize>,
+    transaction_toedit: bool,
+    transaction_toedit_i: Option<usize>,
 
     #[derivative(Default(value = "Zoned::now().date()"))]
     expense_summary_date_from: Date,

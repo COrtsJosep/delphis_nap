@@ -505,6 +505,9 @@ impl FinancialDataBase {
         sqlx::query!("delete from fund_movements where party_id = ?", party_id)
             .execute(&self.pool)
             .await?;
+        sqlx::query!("delete from parties where party_id = ?", party_id)
+            .execute(&self.pool)
+            .await?;
 
         Ok(())
     }
