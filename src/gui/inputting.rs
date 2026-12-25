@@ -371,7 +371,9 @@ impl AppState {
                                 let db = self.financial_database.clone();
                                 let fut = async move { db.insert_account(&account).await };
                                 self.attributes.insert_account_bind.request(fut);
-
+                                let db = self.financial_database.clone();
+                                let fut = async move { db.refresh_after_insertion().await };
+                                self.attributes.refresh_after_insertion_bind.request(fut);
                             }
                         }
                     });
@@ -971,6 +973,10 @@ impl AppState {
                                 self.attributes.party.add_transaction(transaction);
                                 self.attributes.transaction_toedit_i = None;
                                 self.clear_transaction_fields();
+                                
+                                let db = self.financial_database.clone();
+                                let fut = async move { db.refresh_after_insertion().await };
+                                self.attributes.refresh_after_insertion_bind.request(fut);
 
                                 self.attributes.show_input_transaction_window = false;
                             }

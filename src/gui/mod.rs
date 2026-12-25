@@ -166,6 +166,9 @@ pub struct AppAttributes {
     #[derivative(Default(value = "Bind::new(true)"))]
     expense_category_plot_bind: Bind<(), sqlx::Error>,
     expense_category_plot_clear_requested: bool,
+    
+    #[derivative(Default(value = "Bind::new(true)"))]
+    refresh_after_insertion_bind: Bind<(), sqlx::Error>,
 }
 
 impl App for AppState {
