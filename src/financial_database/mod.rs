@@ -235,7 +235,7 @@ impl FinancialDataBase {
             sqlx::query_file!("src/queries/selection/select_last_date.sql")
                 .fetch_one(&self.pool)
                 .await?
-                .last_date;  
+                .last_date;
         let last_date: Date = Date::strptime("%Y-%m-%d", &last_date_string).unwrap();
         let mut current_date: Date = Date::strptime("%Y-%m-%d", ECB_SERIES_DATE_START).unwrap();
 
