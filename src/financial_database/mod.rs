@@ -6,14 +6,12 @@ pub mod views;
 
 use crate::financial::{AccountType, Currency, EntityType};
 use crate::table_records::*;
-use crate::FINANCIAL_DATABASE_URL;
 use jiff::{civil::Date, Zoned};
 use sqlx::{migrate::MigrateDatabase, sqlite::SqlitePool, Sqlite};
 use std::io::Cursor;
 use std::path::Path;
 use std::fs;
 use strum::IntoEnumIterator;
-use tokio::runtime::Runtime;
 
 const BASE_CURRENCY: Currency = Currency::EUR;
 const DATE_FORMAT: &str = "%Y-%m-%d";
@@ -408,7 +406,7 @@ impl FinancialDataBase {
         Ok(())
     }
 
-    async fn init(
+    pub(crate) async fn init(
         financial_database_url: &str,
     ) -> Result<FinancialDataBase, sqlx::Error> {
         let pool: SqlitePool = match Sqlite::database_exists(financial_database_url).await? {
@@ -423,14 +421,22 @@ impl FinancialDataBase {
         };
         
         let db: FinancialDataBase = FinancialDataBase { pool };
-
-        println!("init_date_table");
-        db.init_date_table().await?;
-        println!("update_ecb_exchange_table");
-        db.update_ecb_exchange_table().await?;
-        println!("update_currency_exchange");
-        db.update_currency_exchange().await?;
+        let background_db: FinancialDataBase = db.clone();
         
+        let initialisation = async move {
+            println!("init_date_table");
+            background_db.init_date_table().await?;
+
+            println!("update_ecb_exchange_table");
+            background_db.update_ecb_exchange_table().await?;
+
+            println!("update_currency_exchange");
+            background_db.update_currency_exchange().await?;
+
+            Ok::<(), sqlx::Error>(())
+        };
+
+        tokio::spawn(initialisation);
         Ok(db)
     }
     
@@ -440,12 +446,12 @@ impl FinancialDataBase {
     }
 }
 
-impl Default for FinancialDataBase {
-    fn default() -> Self {
-        Runtime::new().unwrap().block_on(async {
-            Self::init(FINANCIAL_DATABASE_URL)
-                .await
-                .expect("Pray Tux this never happens")
-        })
-    }
-}
+//impl Default for FinancialDataBase {
+//    fn default() -> Self {
+//        Runtime::new().unwrap().block_on(async {
+//            Self::init(FINANCIAL_DATABASE_URL)
+//                .await
+//                .expect("Pray Tux this never happens")
+//        })
+//    }
+//}

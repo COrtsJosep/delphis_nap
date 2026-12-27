@@ -17,14 +17,34 @@ use egui_async::Bind;
 use egui_extras::{Size, StripBuilder};
 use jiff::{civil::Date, Zoned};
 use sqlx::sqlite::SqliteRow;
+use crate::FINANCIAL_DATABASE_URL;
 
 const WINDOW_HEIGHT: f32 = 400.0;
 const WINDOW_WIDTH: f32 = 600.0;
 
-#[derive(Default)]
 pub struct AppState {
     financial_database: FinancialDataBase,
-    attributes: AppAttributes
+    attributes: AppAttributes,
+    #[allow(dead_code)]  // runtime is never accessed but we need it alive
+    runtime: tokio::runtime::Runtime,
+}
+
+impl Default for AppState {
+    fn default() -> Self {
+        let runtime = tokio::runtime::Runtime::new().unwrap();
+
+        let financial_database = runtime.block_on(async {
+            FinancialDataBase::init(FINANCIAL_DATABASE_URL)
+                .await
+                .expect("Pray Tux this never happens")
+        });
+
+        Self {
+            financial_database,
+            attributes: AppAttributes::default(),
+            runtime,
+        }
+    }
 }
 
 #[derive(Derivative)]
